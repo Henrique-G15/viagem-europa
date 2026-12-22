@@ -1,0 +1,7 @@
+// Guarda o app no aparelho para abrir sem internet.
+const V="rota-7e13c0b8d8", ARQ={"essencial": ["./", "app.js", "app.webmanifest", "bilhete.js", "config.js", "dados.js", "estilo.css", "fontes.css", "guia.js", "icone-180.png", "icone-192.png", "lib/latin-ext.woff2", "lib/latin.woff2", "lugares.json", "mapa.js", "miniaturas.js", "noite.webp", "nuvem.js", "relevo.png", "terra.webp", "three.min.js", "trilhos.json"], "depois": ["lib/zxing.min.js", "lib/pdf.min.js", "lib/pdf.worker.min.js"]};
+self.addEventListener("install",e=>e.waitUntil((async()=>{ const c=await caches.open(V); await c.addAll(ARQ.essencial.map(u=>new Request(u,{cache:"reload"}))); self.skipWaiting(); c.addAll(ARQ.depois).catch(()=>{}); })()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{ for(const k of await caches.keys()) if(k.startsWith("rota-")&&k!==V) await caches.delete(k); await clients.claim(); })()));
+self.addEventListener("fetch",e=>{ const u=new URL(e.request.url); if(e.request.method!=="GET"||u.origin!==location.origin) return;
+  if(e.request.mode==="navigate") return e.respondWith((async()=>{ const c=await caches.open(V),g=await c.match("./"); const rede=fetch(e.request).then(r=>{ if(r.ok){ c.put("./",r.clone()); return r; } return g||r; }); if(!g) return rede; return Promise.race([rede.catch(()=>g),new Promise(r=>setTimeout(()=>r(g),2500))]); })());
+  e.respondWith((async()=>{ const c=await caches.open(V),g=await c.match(e.request,{ignoreSearch:true}); if(g) return g; const r=await fetch(e.request); if(r.ok) c.put(e.request,r.clone()); return r; })()); });
